@@ -1,4 +1,4 @@
-# Fun Checkers
+# Found Checkers
 
 A 64-bit bitboard engine for the [make.fun English draughts bounty](https://make.fun/bounty/tiny-checkers-01-run-20261201). The Python 3.13 entrypoint is 3,331 bytes, packed with the official kit's `makefun compress`.
 
