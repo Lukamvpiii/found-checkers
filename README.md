@@ -1,23 +1,25 @@
-# Found Checkers
+# Found Checkers v3
 
-A 64-bit bitboard engine for the [make.fun English draughts bounty](https://make.fun/bounty/tiny-checkers-01-run-20261201). The Python 3.13 entrypoint is 3,331 bytes, packed with the official kit's `makefun compress`.
+A deterministic 64-bit English draughts engine for the [make.fun bounty](https://make.fun/bounty/tiny-checkers-01-run-20261201). The 4,017-byte entrypoint is generated with the kit's `makefun compress`.
 
-The engine searches up to 42,000 nodes per move, or 24,000 with seven or fewer pieces. It deepens alpha-beta search one ply at a time, uses a transposition table and history ordering, and resolves forced captures at the horizon. It has no time-based search or randomness.
+Search uses PVS, a transposition table, late-move reductions and forced-capture extensions. Position weights are fitted to completed games. A generated three-king table resolves small endings when the available non-capture plies permit the win. There is a one-million-node bank per game, with at most 32,000 nodes per move, or 27,000 with seven pieces or fewer. Search does not use a clock.
 
-## Local results
+## Local evaluation
 
-Python 3.13.11 with the official kit's environment and scorer.
+The official environment and scorer, using the same practice house seeds as the local v2 runs.
 
-| Practice instance | Elo | Wins | Draws | Losses | Engine clock |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| trial-0 | 1387 | 4 | 17 | 3 | 228.0 s |
-| trial-3 | 1374 | 6 | 15 | 3 | 216.9 s |
+| Trial | Elo | W-D-L | Engine clock |
+| --- | ---: | ---: | ---: |
+| 0 | 1456 | 7-10-7 | 147.1 s |
+| 1 | 1406 | 6-14-4 | 148.6 s |
+| 2 | 1358 | 7-11-6 | 142.9 s |
+| 3 | 1434 | 7-12-5 | 146.5 s |
 
-Practice trials draw fresh house variations. Compare bots with repeated trials or paired openings and both colors. In a fresh process, the packed engine reproduced 48 decisions sampled from trial-3. It also won 12 of 12 local games against upstream checkers-lite (609355f) set to depth 7, starting each of six three-ply openings with both colors.
+Mean Elo is 1413.5, compared with 1235.25 for v2 on this set. All four replays reproduced the official result state byte for byte. With the entry sharing one CPU core with a competing process, trial 0 took 269.9 s of engine clock and produced the same state. These are local measurements. Validate on the slower target with the kit before entry.
 
 ## Run and inspect
 
-Set `MAKEFUN_ENV_URL` to the official environment, then run `python3.13 -P -s main.py`. To inspect the readable source, intercept the packer's single `exec` call and write its Python source to standard output.
+Run `python3.13 -P -s main.py` with `MAKEFUN_ENV_URL` set by the official environment. To extract readable source, intercept the packer's outer exec call.
 
 ```sh
 python -c "from pathlib import Path; exec(compile(Path('main.py').read_bytes(), 'main.py', 'exec'), {'exec':lambda src: print(src.decode(),end='')})" > engine.py
